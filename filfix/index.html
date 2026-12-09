@@ -25,25 +25,38 @@
 <main>
   <img src="icon.svg" alt="">
   <h1>FilFix</h1>
-  <p id="tekst">Opnar FilFix …</p>
+  <p id="tekst"></p>
   <p id="knapp" hidden><a class="knapp" id="lenke" href="#">Opne FilFix</a></p>
-  <p class="liten"><a href="../appar/">← Rafiki Digital · Appar</a></p>
+  <p class="liten"><a id="tilbake" href="../appar/">← Rafiki Digital · Appar</a></p>
 </main>
 <script>
+  var TXT = {
+    nn: { opnar: "Opnar FilFix …", knapp: "Opne FilFix", snart: "Kjem snart.", nede: "FilFix er ikkje tilgjengeleg akkurat no. Prøv igjen om litt.", treg: "FilFix svarar ikkje akkurat no. Prøv igjen om litt.", tilbake: "← Rafiki Digital · Appar" },
+    en: { opnar: "Opening FilFix …", knapp: "Open FilFix", snart: "Coming soon.", nede: "FilFix is not available right now. Please try again shortly.", treg: "FilFix is not responding right now. Please try again shortly.", tilbake: "← Rafiki Digital · Apps" },
+    sw: { opnar: "Inafungua FilFix …", knapp: "Fungua FilFix", snart: "Inakuja hivi karibuni.", nede: "FilFix haipatikani kwa sasa. Jaribu tena baada ya muda mfupi.", treg: "FilFix haijibu kwa sasa. Jaribu tena baada ya muda mfupi.", tilbake: "← Rafiki Digital · Programu" }
+  };
+  var L = "nn";
+  try { var q = new URLSearchParams(location.search).get("lang"); var s = localStorage.getItem("rafiki-sprak"); L = TXT[q] ? q : (TXT[s] ? s : "nn"); } catch (e) {}
+  var X = TXT[L];
+  document.documentElement.lang = L;
+  document.getElementById("lenke").textContent = X.knapp;
+  document.getElementById("tilbake").textContent = X.tilbake;
   var url = (window.FILFIX_URL || "").trim();
+  if (url) url += (url.indexOf("?") < 0 ? "?" : "&") + "lang=" + L;
   var tekst = document.getElementById("tekst");
   function nede(t) {
     tekst.textContent = t;
     if (url) { document.getElementById("lenke").href = url; document.getElementById("knapp").hidden = false; }
   }
+  tekst.textContent = X.opnar;
   if (!/^https:\/\//.test(url)) {
-    nede("Kjem snart.");
+    nede(X.snart);
   } else {
     var ferdig = false;
-    var tid = setTimeout(function () { if (!ferdig) { ferdig = true; nede("FilFix svarar ikkje akkurat no. Prøv igjen om litt."); } }, 8000);
-    fetch(url + "api/info", { mode: "no-cors", cache: "no-store" })
+    var tid = setTimeout(function () { if (!ferdig) { ferdig = true; nede(X.treg); } }, 8000);
+    fetch(url.split("?")[0] + "api/info", { mode: "no-cors", cache: "no-store" })
       .then(function () { if (!ferdig) { ferdig = true; clearTimeout(tid); location.replace(url); } })
-      .catch(function () { if (!ferdig) { ferdig = true; clearTimeout(tid); nede("FilFix er ikkje tilgjengeleg akkurat no. Prøv igjen om litt."); } });
+      .catch(function () { if (!ferdig) { ferdig = true; clearTimeout(tid); nede(X.nede); } });
   }
 </script>
 </body>
