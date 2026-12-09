@@ -54,8 +54,8 @@
   } else {
     var ferdig = false;
     var tid = setTimeout(function () { if (!ferdig) { ferdig = true; nede(X.treg); } }, 8000);
-    fetch(url.split("?")[0] + "api/info", { mode: "no-cors", cache: "no-store" })
-      .then(function () { if (!ferdig) { ferdig = true; clearTimeout(tid); location.replace(url); } })
+    fetch(url.split("?")[0] + "api/info", { cache: "no-store" })
+      .then(function (r) { if (!ferdig) { ferdig = true; clearTimeout(tid); if (r.ok) location.replace(url); else nede(X.nede); } })
       .catch(function () { if (!ferdig) { ferdig = true; clearTimeout(tid); nede(X.nede); } });
   }
 </script>
