@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="nn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FilFix – Rafiki Digital</title>
+<meta name="description" content="FilFix: gratis konvertering og krymping av bilete, Word, Excel, PowerPoint og PDF. Filene blir sletta etter 30 minutt.">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+  :root { --furu:#26382F; --lys:#E4EAE6; --sol:#C99A4B; }
+  body { margin:0; min-height:100vh; display:grid; place-items:center; background:var(--furu); color:var(--lys);
+         font-family:system-ui,-apple-system,"Segoe UI",sans-serif; text-align:center; padding:1.5rem; box-sizing:border-box; }
+  main { max-width:27rem; }
+  img { width:76px; height:76px; }
+  h1 { font-weight:400; font-size:2rem; margin:.6rem 0 .4rem; }
+  p { line-height:1.55; margin:.4rem 0; }
+  a.knapp { display:inline-block; margin-top:1.2rem; background:var(--sol); color:var(--furu); padding:.9rem 1.6rem;
+            border-radius:12px; text-decoration:none; font-weight:600; font-size:1.1rem; }
+  .liten { font-size:.85rem; opacity:.75; margin-top:1.6rem; }
+  a { color:var(--lys); }
+</style>
+<script src="adresse.js"></script>
+</head>
+<body>
+<main>
+  <img src="icon.svg" alt="">
+  <h1>FilFix</h1>
+  <p id="tekst">Opnar FilFix …</p>
+  <p id="knapp" hidden><a class="knapp" id="lenke" href="#">Opne FilFix</a></p>
+  <p class="liten"><a href="../appar/">← Rafiki Digital · Appar</a></p>
+</main>
+<script>
+  var url = (window.FILFIX_URL || "").trim();
+  var tekst = document.getElementById("tekst");
+  function nede(t) {
+    tekst.textContent = t;
+    if (url) { document.getElementById("lenke").href = url; document.getElementById("knapp").hidden = false; }
+  }
+  if (!/^https:\/\//.test(url)) {
+    nede("Kjem snart.");
+  } else {
+    var ferdig = false;
+    var tid = setTimeout(function () { if (!ferdig) { ferdig = true; nede("FilFix svarar ikkje akkurat no. Prøv igjen om litt."); } }, 8000);
+    fetch(url + "api/info", { mode: "no-cors", cache: "no-store" })
+      .then(function () { if (!ferdig) { ferdig = true; clearTimeout(tid); location.replace(url); } })
+      .catch(function () { if (!ferdig) { ferdig = true; clearTimeout(tid); nede("FilFix er ikkje tilgjengeleg akkurat no. Prøv igjen om litt."); } });
+  }
+</script>
+</body>
+</html>
